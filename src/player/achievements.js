@@ -18,6 +18,7 @@ const LIST = [
   { id: 'win10', name: 'Local Legend', desc: 'Win 10 contests.', test: () => S().wins >= 10 },
   { id: 'fight', name: 'Disagreement Resolved', desc: 'Get into a fist fight.', test: () => S().fights >= 1 },
   { id: 'ko', name: 'Lights Out', desc: 'Knock out 5 people. Responsibly.', test: () => ext().kos >= 5 },
+  { id: 'boxing', name: 'Float Like A Beer Can', desc: 'Win a boxing match in the ring.', test: () => (ext().boxing || 0) >= 1 },
   { id: 'stunt', name: 'Airtime', desc: 'Land a jump in any vehicle.', test: () => S().stunts >= 1 },
   { id: 'bigair', name: 'Low Orbit', desc: 'Stay airborne for more than 2.5 seconds.', test: () => ext().bigAir >= 2.5 },
   { id: 'crush', name: 'Car Crusher', desc: 'Crush a car with a monster truck.', test: () => ext().crushes >= 1 },
@@ -51,9 +52,8 @@ Bus.on('crushed', (e) => {
 });
 Bus.on('dinoEscape', () => ext().escapes++);
 Bus.on('dinoRam', () => ext().rexRams++);
-Bus.on('npcKO', (e) => {
-  if (!e || e.byPlayer !== false) ext().kos++;
-});
+Bus.on('knockout', () => ext().kos++);
+Bus.on('boxingWin', () => (ext().boxing = (ext().boxing || 0) + 1));
 
 export const Achievements = {
   list() {

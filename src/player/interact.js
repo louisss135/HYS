@@ -299,6 +299,7 @@ export const Interact = {
     }
     if (Player.health <= 0) {
       Player.health = 100;
+      Bus.emit('playerKO', { by: from });
       UI.toast('KNOCKED OUT', 'You wake up by the bonfire with a headache and a story.', 3500);
       UI.fade(1);
       setTimeout(() => {

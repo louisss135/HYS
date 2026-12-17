@@ -50,6 +50,7 @@ async function boot() {
   buildWorld();
   await step('Building the districts...', 30);
   buildDistricts();
+  Sports.buildWorld();
   await step('Welding everything together...', 50);
   Static.build(G.scene);
   await step('Teaching people to walk...', 60);
