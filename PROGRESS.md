@@ -1,32 +1,21 @@
-# HELL YEAH Simulator — Progress
+# HELL YEAH Simulator — progress
 
-Single-file 3D first-person sandbox. Sources in `src/` (ES modules), Three.js is bundled inline by `node build.js` into the standalone `index.html` (offline, no CDN).
-
-Build: `npm install && node build.js` — Test screenshot: `node tools/shot.js tools/shots/a.png 8000`
+Build: `npm i && node build.js` → `index.html` (single offline file). Screenshot test: `node tools/shot.js out.png 20000`, district tour: `node tools/tour.js '[{"name":"x","cam":{"x":0,"y":30,"z":0,"pitch":-0.6,"yaw":0}}]'` (debug camera via `window.HY.cam`).
 
 ## Done
-- Build pipeline (esbuild → single index.html), screenshot tool (Playwright, swiftshader)
-- Renderer: ACES tonemapping, shadows, bloom, colour grading/vignette/grain/chromatic aberration, drunk warp shader
-- Sky dome with day/night cycle (sun, moon, stars), fog, pooled dynamic point lights (nearest N)
-- Procedural textures with normal maps (asphalt, dirt, grass, sand, concrete, wood, brick, metal, shingle, tile, gravel, plaster, siding)
-- Static batching per material per spatial chunk, world-space UVs
-- Collision grid (boxes, rotated boxes, circles, walls) + walkable floors/ramps
-- Skinned procedural characters (1 draw call each): 13 archetypes, lofted bodies, faces, hair, beards, hats, clothing; 45+ procedural animations with crossfade + head look-at
-- Prop library (40+): tables, stools, barrels, kegs, bonfire, grills, food trucks, stage gear, jukebox, arcade, vending, pool table, darts, weights, flags (animated cloth), ramps, stands, docks, trees, palms...
-- Building generator (doors/windows openings, interiors, roofs, porches, awnings), neon signs with flicker, swinging saloon doors
-- Vehicle models: pickup, monster truck, chopper, quad, buggy, safari jeep, muscle car, speedboat, jet ski; arcade physics (drift, ramps, airtime, collisions, water)
-- Particles: fire, smoke, dust, sparks, explosions, fireworks, splash, confetti, exhale
-- HELL YEAH Plaza: walk-in saloon (bar counter, taps, stools, pool, darts, arcade, jukebox), stage, bonfire, food trucks, picnic area, arm-wrestling, mechanical bull, iron pit, string lights, welcome arch, parking
-- Road network (ring road, spokes, outer loop)
-- First-person controller (walk/sprint/jump/step-up/swim/head-bob), vehicle seat + chase camera
+- Renderer (bloom, grading, sky, day/night, fog, pooled lights, quality presets), procedural textures
+- Plaza + saloon + stage, roads, terrain with color variation, mountains
+- Skinned procedural characters (13 archetypes, ~45 anims), NPC AI (needs, spots, social groups, reactions, barks)
+- Vehicles (pickup, monster, moto, quad, buggy, jeep, muscle, boat, jetski) with arcade physics; traffic drivers
+- Player FP controller, viewmodel hands, inventory, interactions, fights, vehicles, sitting
+- Synth audio (music bands, SFX, engines, ambience)
+- World Director with events: argument/fight, armwrestle, bike won't start, toast, grill flare, dance-off, concert, fireworks, street race, arrival, dino escape
+- Activities: beer/drinking contest, cigar, fireworks, food, vending, jukebox, arm wrestling, mech bull, darts, arcade, bench press, log toss, grill, pool
+- Districts: Beast Arena (crushable wrecks, ramps, stands), Dino World (rex/trike/stego/raptors, feeding, petting, escape), Beer Lake (docks, boats, beach bar, fishing spots), Garage District (3 garages, gas station, scrapyard, car wash), Backyard District (houses, pools, trailers, BBQ, parties)
+- Achievements (23), first-play intro message
 
-## Next (in order)
-1. Main menu (animated scene + logo, PLAY/SETTINGS/ABOUT), HUD, pause, settings
-2. NPC system: personalities, schedules, activity spots, groups, barks, reactions
-3. World Director: ambient/small/major/exceptional events with stages
-4. Interactions: drink/eat/smoke with FP hands, vending, food trucks, jukebox, sit, pick up/drop
-5. Drivable vehicles (enter/exit), NPC traffic
-6. Activities: arm wrestling, mech bull, darts, pool, drinking contest, fights/boxing, races
-7. Districts: Beast Arena, Dino World (+dinos), Beer Lake, Garage District, Backyard District
-8. Audio (Web Audio): music, ambience, engines, crowd, dinos, explosions
-9. Polish: achievements, performance LOD, settings, testing
+## Next
+- District events: monster truck show + demolition derby (arena), lake party/jet ski race, backyard party bust, garage burnout contest
+- Player activities: fishing minigame, swimming, races vs player, boxing
+- Driver npc.pos sync, hurt uniform decay
+- Performance pass (LOD, culling), polish, more detail
