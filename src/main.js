@@ -8,6 +8,7 @@ import { buildDistricts, spawnDistrictVehicles } from './world/districts.js';
 import { Anims } from './world/props.js';
 import { updateNeons } from './world/buildings.js';
 import { Nav } from './world/nav.js';
+import { Col } from './world/collide.js';
 import { FX } from './fx/particles.js';
 import { Input } from './core/input.js';
 import { Settings, Progress, saveProgress } from './core/settings.js';
@@ -18,6 +19,7 @@ import { UI } from './ui/ui.js';
 import { Game } from './game.js';
 import { Audio } from './audio/audio.js';
 import { Director } from './director/director.js';
+import './director/districtEvents.js';
 import { Interact } from './player/interact.js';
 import { Hands } from './player/hands.js';
 import { Achievements } from './player/achievements.js';
@@ -76,7 +78,17 @@ async function boot() {
   });
   G.time = 19.25;
   Game.toMenu(true);
-  window.HY = { G, Player, Vehicles, NPCs, FX, Game, Director, Places };
+  window.HY = { G, Player, Vehicles, NPCs, FX, Game, Director, Places, Dinos, Traffic, Col, Nav };
+  // debug: fast-forward the simulation without rendering
+  window.HY.sim = (sec) => {
+    G.noRender = true;
+    let tt = performance.now() / 1000;
+    try {
+      for (let i = 0; i < sec / 0.05; i++) Game.update(0.05, (tt += 0.05), 60);
+    } finally {
+      G.noRender = false;
+    }
+  };
   // warm up simulation so the world is already busy
   for (let i = 0; i < 40; i++) NPCSys.update(0.25, i * 0.25, Player);
   requestAnimationFrame(loop);

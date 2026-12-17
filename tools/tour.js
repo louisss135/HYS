@@ -9,7 +9,7 @@ const shots = JSON.parse(process.argv[2]);
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   await p.goto('file://' + process.cwd() + '/index.html');
   await p.waitForTimeout(18000);
-  await p.evaluate(() => { HY.Game.play(); });
+  await p.evaluate(() => { window.__noPause = 1; HY.Game.play(); });
   await p.waitForTimeout(3000);
   for (const s of shots) {
     await p.evaluate((s) => { if (s.time) HY.G.time = s.time; if (s.js) eval(s.js); HY.cam = s.cam; if (s.player) HY.Player.pos.set(...s.player); }, s);

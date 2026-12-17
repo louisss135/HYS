@@ -111,15 +111,22 @@ function buildArena() {
   P('stand', A.x, A.z - A.rz - 3, 0, { len: 40, rows: 8, zone: 'arena' });
   P('stand', A.x + A.rx + 3, A.z, -Math.PI / 2, { len: 24, rows: 6, zone: 'arena' });
   P('stand', A.x - A.rx - 3, A.z, Math.PI / 2, { len: 24, rows: 6, zone: 'arena' });
-  // ramps: a jump pair east-west and a kicker north-south
-  P('ramp', A.x - 16, A.z - 2, 0, { len: 9, h: 2.8, w: 5 });
-  P('ramp', A.x + 16, A.z - 2, Math.PI, { len: 9, h: 2.8, w: 5 });
-  P('ramp', A.x + 6, A.z + 12, Math.PI / 2, { len: 7, h: 2, w: 4 });
+  // ramps: launch ramp + tabletop (drop-off jump), a kicker, and a side ramp
+  P('ramp', A.x - 17, A.z - 2, 0, { len: 10, h: 3.4, w: 5 });
+  const tt = new Builder();
+  tt.add(mat('wood', { tint: 0x8a6a4a }), geo.box(8, 3.4, 5, { x: 4, y: 1.7, uv: 2 }));
+  tt.add(mat('metal'), geo.box(8, 0.06, 5, { x: 4, y: 3.43, color: 0x8a8a8a }));
+  for (let i = 0; i < 4; i++) tt.add(mat('vc'), geo.box(0.3, 0.07, 5, { x: 1 + i * 2, y: 3.46, color: i % 2 ? 0xf0c020 : 0x111111 }));
+  tt.add(mat('vc'), geo.box(0.1, 0.5, 5.02, { x: 8, y: 3.0, color: 0xd02020 }));
+  tt.toStatic(mtx(A.x - 7, 0, A.z - 2, 0));
+  Col.box(A.x - 3, A.z - 2, 4, 2.5, 0, 0, 3.4);
+  Col.floor(A.x - 3, A.z - 2, 4, 2.5, 0, 3.4, 'box', 0);
+  P('ramp', A.x + 4, A.z - 15, 0, { len: 6, h: 1.8, w: 4 });
   P('ramp', A.x - 22, A.z - 12, -0.6, { len: 6, h: 1.6, w: 4 });
-  // crushable wreck row in the middle (between the jump ramps)
-  for (let i = 0; i < 4; i++) crushableWreck(A.x - 3.3 + i * 2.2, A.z - 2, Math.PI / 2, 900 + i);
-  crushableWreck(A.x + 10, A.z + 8, 0.3, 950);
-  crushableWreck(A.x - 9, A.z + 10, -0.4, 951);
+  // crushable wreck rows (on the show lap) + scattered ones
+  for (let i = 0; i < 3; i++) crushableWreck(A.x - 2.4 + i * 2.4, A.z + 15, Math.PI / 2, 900 + i);
+  crushableWreck(A.x + 12, A.z - 2, Math.PI / 2, 950);
+  crushableWreck(A.x + 14.5, A.z - 2, Math.PI / 2, 951);
   crushableWreck(A.x - 8, A.z - 13, 1.2, 952);
   // big screen + announcer tower
   P('billboard', A.x, A.z - A.rz - 12.5, 0, { text: ['BEAST', 'ARENA'], w: 14, h: 6, y: 8 });

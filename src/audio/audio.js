@@ -417,6 +417,19 @@ export const Audio = {
     if (on) this.bands.stage.start(song ?? Math.floor(rng() * SONGS.length));
     else this.bands.stage.stop();
   },
+  boombox(id, pos, on, song) {
+    if (!ctx) return;
+    this.boxes = this.boxes || {};
+    let b = this.boxes[id];
+    if (!b) {
+      const p = panner({ x: pos.x, y: 2, z: pos.z }, 6, 110);
+      p.connect(musicBus);
+      b = this.boxes[id] = new Band(p, { gain: 1.0, lofi: true });
+      this.bands['box_' + id] = b;
+    }
+    if (on) b.start(song ?? Math.floor(rng() * SONGS.length));
+    else b.stop();
+  },
   jukeboxNext() {
     if (!ctx) return 'Silence';
     return this.bands.juke.nextSong();

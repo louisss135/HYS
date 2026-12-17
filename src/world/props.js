@@ -605,7 +605,7 @@ P.ramp = (o = {}) => {
   const top = geo.box(Math.hypot(len, h), 0.05, w, { x: len / 2, y: h / 2 + 0.03, rz: Math.atan2(h, len), color: 0x8a8a8a });
   b.add(M(), top);
   for (let i = 0; i < 4; i++) b.add(V(), geo.box(0.3, 0.06, w, { x: len * (0.2 + i * 0.2), y: (h * (0.2 + i * 0.2)) + 0.06, rz: Math.atan2(h, len), color: i % 2 ? 0xf0c020 : 0x111111 }));
-  return { b, col: [{ t: 'b', x: len - 0.2, z: 0, hw: 0.2, hd: w / 2, h }], floors: [{ x: len / 2, z: 0, hw: len / 2, hd: w / 2, h, type: 'ramp' }] };
+  return { b, col: [{ t: 'b', x: len - 0.2, z: 0, hw: 0.2, hd: w / 2, h: h * 0.5 }], floors: [{ x: len / 2, z: 0, hw: len / 2, hd: w / 2, h, type: 'ramp' }] };
 };
 
 P.stand = (o = {}) => {

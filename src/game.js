@@ -111,7 +111,7 @@ export const Game = {
   update(dt, t, fps) {
     const st = this.state;
     if (st === 'play') {
-      if (!Input.locked && !this._lockGrace) {
+      if (!Input.locked && !this._lockGrace && !window.__noPause) {
         // pointer lock lost (ESC) -> pause
         this._lockLost = (this._lockLost || 0) + dt;
         if (this._lockLost > 0.15) this.pause();
@@ -141,13 +141,28 @@ export const Game = {
         G.camera.position.set(dc.x, dc.y, dc.z);
         G.camera.rotation.set(dc.pitch || -0.5, dc.yaw || 0, 0, 'YXZ');
       }
+      const PF = window.__prof;
+      let q0 = PF ? performance.now() : 0;
+      const mark = (k) => {
+        if (!PF) return;
+        const q1 = performance.now();
+        PF[k] = (PF[k] || 0) + q1 - q0;
+        q0 = q1;
+      };
       Activities.update(dt, t);
+      mark('act');
       for (const v of Vehicles) v.update(dt);
+      mark('veh');
       Traffic.update(dt, t);
+      mark('traffic');
       NPCSys.update(dt, t, Player);
+      mark('npc');
       Dinos.update(dt, t);
+      mark('dino');
       Director.update(dt, t);
+      mark('director');
       for (const a of Anims) a.update(dt, t);
+      mark('anims');
     }
     updateWorldLighting(sim ? dt : 0, t, st === 'menu' ? _v.set(0, 0, 0) : Player.pos);
     updateNeons(t, G.night);

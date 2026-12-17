@@ -148,7 +148,9 @@ export class Vehicle {
     const off = S.len * 0.5 - cr;
     for (const k of [-1, 0, 1]) {
       const px = nx + nfx * off * k, pz = nz + nfz * off * k;
-      const res = Col.resolve(px, pz, cr, this.pos.y, S.hgt, this.ignoreTag);
+      const dir = (this._lastVf || 0) < 0 ? -cr : cr;
+      const cy = Math.max(this.pos.y, this.groundAt(px, pz, this.pos.y + 0.8), this.groundAt(px + nfx * dir, pz + nfz * dir, this.pos.y + 0.8)) + 0.35;
+      const res = Col.resolve(px, pz, cr, cy, S.hgt, this.ignoreTag);
       if (res.hit) {
         if (S.crush && res.hit.tag === 'crush' && this.speed > 3) {
           Bus.emit('crush', { col: res.hit, v: this });
@@ -157,6 +159,7 @@ export class Vehicle {
         nx += res.x - px;
         nz += res.z - pz;
         hitC = res.hit;
+        this._hit = res.hit;
       }
     }
     if (hitC) {
@@ -223,6 +226,11 @@ export class Vehicle {
     const tgtPitch = clamp(-accel * 0.004 * (S.susp * 6 + 0.3), -0.12, 0.12);
     const tgtRoll = clamp(-this.yawRate * vf * 0.004 * (S.susp * 6 + 0.3), -0.15, 0.15) * (S.bike ? -2.5 : 1);
     this.pitch = damp(this.pitch, tgtPitch, 6, dt);
+    if (this.air === 0 && !this.boat) {
+      const gf = this.groundAt(nx + nfx * S.len * 0.45, nz + nfz * S.len * 0.45, this.pos.y + 0.8);
+      const gb = this.groundAt(nx - nfx * S.len * 0.45, nz - nfz * S.len * 0.45, this.pos.y + 0.8);
+      this.slope = damp(this.slope || 0, -Math.atan2(gf - gb, S.len * 0.9), 12, dt);
+    } else this.slope = damp(this.slope || 0, 0, 1.5, dt);
     this.roll = damp(this.roll, tgtRoll, 6, dt);
     // engine
     const sp = Math.abs(vf);
@@ -237,7 +245,7 @@ export class Vehicle {
     g.position.copy(this.pos);
     g.rotation.order = 'YXZ';
     g.rotation.y = this.heading;
-    g.rotation.x = this.pitch + this.airPitch;
+    g.rotation.x = this.pitch + this.airPitch + (this.slope || 0);
     g.rotation.z = this.roll;
     this.body.position.y = this.susp * 0.6 + (this.boat ? 0 : 0);
     for (const w of this.wheels) {

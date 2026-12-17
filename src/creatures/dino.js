@@ -327,7 +327,7 @@ class Dino {
         break;
       case 'hunt': {
         // escaped: chase the closest living thing, otherwise stomp towards the plaza
-        let prey = null, pd = 45;
+        let prey = null, pd = 30;
         const pp = Player.vehicle ? null : Player.pos;
         if (pp) {
           const d = Math.hypot(pp.x - this.pos.x, pp.z - this.pos.z);
@@ -340,7 +340,7 @@ class Dino {
           for (const n of NPCs) {
             if (n.knockT > 0 || n.inVehicle || n.fixed) continue;
             const d = Math.hypot(n.pos.x - this.pos.x, n.pos.z - this.pos.z);
-            if (d < pd * 0.8) {
+            if (d < Math.min(20, pd * 0.8)) {
               pd = d;
               prey = { x: n.pos.x, z: n.pos.z, npc: n };
             }
@@ -348,7 +348,8 @@ class Dino {
         if (!prey) {
           if (!this.target || Math.hypot(this.target.x - this.pos.x, this.target.z - this.pos.z) < 6) {
             const route = Places.dinoRoute;
-            this.ri = Math.min((this.ri || 0) + (this.target ? 1 : 0), route.length - 1);
+            this.ri = Math.max(1, (this.ri || 1) + (this.target ? 1 : 0));
+            if (this.ri >= route.length) this.ri = route.length - 4;
             const w = route[this.ri];
             this.target = { x: w.x + (this.rnd() - 0.5) * 16, z: w.z + (this.rnd() - 0.5) * 16 };
           }
@@ -374,6 +375,21 @@ class Dino {
         if (this.rnd() < dt) NPCSys.broadcast({ type: 'dino', x: this.pos.x, z: this.pos.z, r: 32 });
         break;
       }
+      case 'exit': {
+        // leave the pen through the broken gate before hunting
+        want = S.run * 0.7;
+        const p = this.exitPts[0];
+        if (this.steerTo(p, dt) < 2.2) {
+          this.exitPts.shift();
+          if (!this.exitPts.length) {
+            this.state = 'hunt';
+            this.ri = 1;
+            this.target = null;
+            this.roar();
+          }
+        }
+        break;
+      }
       case 'sleep':
         this.lie = Math.min(1, this.lie + dt * 0.8);
         break;
@@ -382,8 +398,9 @@ class Dino {
     this.speed = damp(this.speed, want, 3, dt);
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
     let nx = this.pos.x + fx * this.speed * dt, nz = this.pos.z + fz * this.speed * dt;
-    if (this.escaped) {
-      const res = Col.resolve(nx, nz, S.rad, 0, S.hip * 1.5);
+    if (this.escaped && this.state !== 'exit') {
+      // big dinos step over anything low (fences, barriers, benches)
+      const res = Col.resolve(nx, nz, S.rad, this.kind === 'raptor' ? 0.2 : 1.45, S.hip * 1.5);
       if (res) {
         nx = res.x ?? nx;
         nz = res.z ?? nz;
@@ -484,14 +501,14 @@ const lerpN = (a, b, k) => a + (b - a) * k;
 
 // ---------------------------------------------------------------- feeding
 const Treats = [];
-function throwMeat(d, from) {
+function throwMeat(d, from, byPlayer = true) {
   const m = itemMesh('meat');
   m.scale.setScalar(2.2);
   G.scene.add(m);
   const pen = d.pen;
   const a = Math.atan2(from.z - pen.z, from.x - pen.x) + (rng() - 0.5) * 0.4;
   const dest = { x: pen.x + Math.cos(a) * (pen.r - 6), z: pen.z + Math.sin(a) * (pen.r - 6) };
-  Treats.push({ m, t: 0, from: { x: from.x, y: 1.6, z: from.z }, dest, d });
+  Treats.push({ m, t: 0, from: { x: from.x, y: 1.6, z: from.z }, dest, d, byPlayer });
   Audio.sfx('swoosh', from, 0.8, 4);
 }
 
@@ -514,8 +531,11 @@ registerEvent({
     Audio.sfx('crash', pen.gate, 1.5, 30);
     Audio.sfx('alarm', { x: 0, y: 5, z: -120 }, 1.2, 80);
     for (const d of runners) {
+      const g = pen.gate;
+      const ox = g.x - pen.x, oz = g.z - pen.z, ol = Math.hypot(ox, oz) || 1;
+      d.exitPts = [{ x: g.x - (ox / ol) * 4, z: g.z - (oz / ol) * 4 }, { x: g.x + (ox / ol) * 9, z: g.z + (oz / ol) * 9 }];
       d.escaped = true;
-      d.state = 'hunt';
+      d.state = 'exit';
       d.hp = useRaptors ? 1 : 3;
       d.hitByPlayer = 0;
       d.ri = 0;
@@ -586,6 +606,11 @@ registerEvent({
 // ---------------------------------------------------------------- system
 export const Dinos = {
   list: DinoList,
+  feed(from) {
+    const rex = DinoList.find((d) => d.kind === 'rex');
+    if (rex && !rex.escaped && rex.state !== 'sleep') throwMeat(rex, from, false);
+    return rex;
+  },
   init() {
     if (!Places.rexPen) return;
     Places.dinoRoute = [{ x: Places.rexPen.gate.x, z: Places.rexPen.gate.z }, { x: 0, z: -125 }, { x: 0, z: -95 }, { x: 0, z: -60 }, { x: 0, z: -15 }, { x: 15, z: 10 }, { x: -15, z: 10 }, { x: 0, z: -15 }];
@@ -648,8 +673,10 @@ export const Dinos = {
         d.state = 'food';
         d.target = tr.dest;
         d.food = tr.m;
-        Progress.stats.dinosFed++;
-        reward(0, 3, 'Fed the T-Rex. It looked you in the soul.');
+        if (tr.byPlayer) {
+          Progress.stats.dinosFed++;
+          reward(0, 3, 'Fed the T-Rex. It looked you in the soul.');
+        }
         for (const n of NPCSys.near(d.pos.x, d.pos.z, 30)) if (!n.fixed && n.rnd() < 0.4) n.reactAnim('cheer', 3);
       }
     }

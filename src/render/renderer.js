@@ -329,6 +329,12 @@ export function updateWorldLighting(dt, t, focus) {
   updateLightPool(dt, t);
 }
 
+let _lastRT = performance.now();
 export function renderFrame() {
+  if (G.noRender) return;
+  const now = performance.now(), dt = Math.min(0.1, (now - _lastRT) / 1000);
+  _lastRT = now;
+  const h = G.grade.uniforms.hurt;
+  if (h.value > 0) h.value = Math.max(0, h.value - dt * 1.4);
   G.composer.render();
 }

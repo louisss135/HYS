@@ -40,7 +40,7 @@ function lane(pts, off, reverse) {
   return out;
 }
 
-class Driver {
+export class Driver {
   constructor(v, npc, route, idx = 0, speed = 12) {
     this.v = v;
     this.npc = npc;
@@ -83,7 +83,9 @@ class Driver {
     this.dead = true;
   }
   update(dt) {
+    this.npc.pos.set(this.v.pos.x, this.v.pos.y + 0.6, this.v.pos.z);
     const v = this.v;
+    if (this.custom) return this.custom(dt);
     if (this.mode === 'park') {
       v.control(0, 1, 0);
       return;
@@ -115,13 +117,27 @@ class Driver {
       const lat = Math.abs(ox * fz - oz * fx);
       if (lat < 1.6 + r) block = Math.min(block, along);
     };
-    check(Player.pos.x, Player.pos.z, 0.4);
-    for (const o of Vehicles) if (o !== v) check(o.pos.x, o.pos.z, o.spec.wid * 0.5);
-    for (const n of NPCs) if (!n.inVehicle && Math.abs(n.pos.x - v.pos.x) < 15 && Math.abs(n.pos.z - v.pos.z) < 15) check(n.pos.x, n.pos.z, 0.3);
+    if (!this.aggressive) check(Player.pos.x, Player.pos.z, 0.4);
+    if (!this.aggressive) for (const o of Vehicles) if (o !== v) check(o.pos.x, o.pos.z, o.spec.wid * 0.5);
+    if (!this.aggressive) for (const n of NPCs) if (!n.inVehicle && Math.abs(n.pos.x - v.pos.x) < 15 && Math.abs(n.pos.z - v.pos.z) < 15) check(n.pos.x, n.pos.z, 0.3);
     let target = this.speed * (1 - Math.min(0.6, Math.abs(diff)));
     if (block < 14) target = Math.min(target, (block - 5) * 1.2);
     const fs = v.fwdSpeed;
+    // stuck recovery: wanted to move but can't -> back up with opposite lock
+    if (this.backT > 0) {
+      this.backT -= dt;
+      v.control(-1, 0, -steer, false);
+      return;
+    }
+    if (target > 3 && Math.abs(fs) < 0.8 && block > 8) {
+      this.stuckT = (this.stuckT || 0) + dt;
+      if (this.stuckT > 1.6) {
+        this.stuckT = 0;
+        this.backT = 1.3;
+      }
+    } else this.stuckT = 0;
     const th = target > fs + 0.5 ? 1 : target < fs - 1 ? -0.6 : 0.1;
+    this._dbg = [block.toFixed(1), target.toFixed(1), th, this.idx];
     v.control(target <= 0.2 && fs < 1 ? 0 : th, target <= 0 ? 1 : 0, steer, false);
     if (block < 7 && fs < 1 && rng() < dt * 0.3) {
       Audio.horn(v);
