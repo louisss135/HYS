@@ -13,7 +13,7 @@ import { UI } from '../ui/ui.js';
 import { Bus } from '../core/bus.js';
 
 export const Drivers = [];
-const ROUTES = {};
+export const ROUTES = {};
 
 function ring(rx, rz, n, phase = 0, wob = 0) {
   const pts = [];

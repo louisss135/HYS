@@ -89,7 +89,7 @@ export const Interact = {
     for (let i = 0; i < 5; i++) if (Input.hit('Digit' + (i + 1))) this.sel = i;
     if (Input.wheel) this.sel = (this.sel + (Input.wheel > 0 ? 1 : 4)) % 5;
     const cur = this.inv[this.sel];
-    Hands.hold(Player.vehicle ? null : cur ? cur.id : null);
+    Hands.hold(Hands.override || (Player.vehicle ? null : cur ? cur.id : null));
     this.updatePickups(dt);
     if (Player.vehicle) {
       UI.prompt('E', 'Exit ' + Player.vehicle.spec.name, 'C: camera · H: horn · SPACE: handbrake');

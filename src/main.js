@@ -9,6 +9,7 @@ import { Anims } from './world/props.js';
 import { updateNeons } from './world/buildings.js';
 import { Nav } from './world/nav.js';
 import { Col } from './world/collide.js';
+import { Sports } from './activities/sports.js';
 import { FX } from './fx/particles.js';
 import { Input } from './core/input.js';
 import { Settings, Progress, saveProgress } from './core/settings.js';
@@ -21,6 +22,7 @@ import { Audio } from './audio/audio.js';
 import { Director } from './director/director.js';
 import './director/districtEvents.js';
 import { Interact } from './player/interact.js';
+import { Interactables } from './world/props.js';
 import { Hands } from './player/hands.js';
 import { Achievements } from './player/achievements.js';
 import { Traffic } from './vehicles/traffic.js';
@@ -62,6 +64,7 @@ async function boot() {
   Hands.init();
   Director.init();
   Activities.init();
+  Sports.init();
   await step('Tuning the guitars...', 96);
   ui.innerHTML = '';
   UI.init({
@@ -78,7 +81,7 @@ async function boot() {
   });
   G.time = 19.25;
   Game.toMenu(true);
-  window.HY = { G, Player, Vehicles, NPCs, FX, Game, Director, Places, Dinos, Traffic, Col, Nav };
+  window.HY = { G, Player, Vehicles, NPCs, FX, Game, Director, Places, Dinos, Traffic, Col, Nav, Sports, Interact, Interactables };
   // debug: fast-forward the simulation without rendering
   window.HY.sim = (sec) => {
     G.noRender = true;

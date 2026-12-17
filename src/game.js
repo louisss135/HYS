@@ -20,6 +20,7 @@ import { Hands } from './player/hands.js';
 import { Achievements } from './player/achievements.js';
 import { Traffic } from './vehicles/traffic.js';
 import { Dinos } from './creatures/dino.js';
+import { Sports } from './activities/sports.js';
 import { Activities } from './activities/activities.js';
 import { clamp, lerp, damp } from './core/util.js';
 
@@ -150,6 +151,7 @@ export const Game = {
         q0 = q1;
       };
       Activities.update(dt, t);
+      if (st === 'play') Sports.update(dt, t);
       mark('act');
       for (const v of Vehicles) v.update(dt);
       mark('veh');

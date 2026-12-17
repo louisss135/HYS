@@ -54,6 +54,8 @@ function lookAt(x, y, z, k = 6, dt = 0.016) {
 }
 
 export const Activities = {
+  begin,
+  finish,
   get active() {
     return cur;
   },
