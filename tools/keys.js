@@ -1,0 +1,31 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 800, height: 450 } });
+  p.on('pageerror', (e) => console.log('pageerror: ' + e.stack.slice(0, 600)));
+  p.on('console', (m) => { if (m.type() === 'error') console.log('console: ' + m.text()); });
+  await p.goto('file://' + process.cwd() + '/index.html');
+  await p.waitForTimeout(15000);
+  await p.evaluate(() => { window.__noPause = 1; HY.Game.play(); });
+  await p.waitForTimeout(3000);
+  const pos = () => p.evaluate(() => [HY.Player.pos.x.toFixed(1), HY.Player.pos.z.toFixed(1), HY.Player.vehicle ? HY.Player.vehicle.type : '-', HY.Game.state].join(' '));
+  console.log('start', await pos());
+  await p.keyboard.down('KeyW'); await p.waitForTimeout(4000); await p.keyboard.up('KeyW');
+  console.log('after W', await pos());
+  // go next to a moto and press E
+  await p.evaluate(() => { const v = HY.Vehicles.find(v => v.type === 'moto' && !v.driver); HY.Player.pos.set(v.pos.x + 1.5, 0, v.pos.z); HY.Player.yaw = Math.atan2(1.5, 0) ; HY.Player.pitch = -0.3; });
+  await p.waitForTimeout(1500);
+  console.log('prompt', await p.evaluate(() => document.querySelector('.prompt') ? document.querySelector('.prompt').innerText : 'none'));
+  await p.keyboard.press('KeyE'); await p.waitForTimeout(1500);
+  console.log('after E', await pos());
+  await p.keyboard.down('KeyW'); await p.waitForTimeout(4000); await p.keyboard.up('KeyW');
+  console.log('drive', await pos(), await p.evaluate(() => HY.Player.vehicle && HY.Player.vehicle.fwdSpeed.toFixed(1)));
+  await p.keyboard.press('KeyE'); await p.waitForTimeout(1500);
+  console.log('exit', await pos());
+  await p.keyboard.press('Tab'); await p.waitForTimeout(800);
+  console.log('tab', await pos());
+  await p.keyboard.press('Tab'); await p.waitForTimeout(800);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(800);
+  console.log('esc', await pos());
+  await b.close();
+})();

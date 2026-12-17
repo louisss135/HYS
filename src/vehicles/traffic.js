@@ -176,6 +176,25 @@ export const Traffic = {
     return d;
   },
   update(dt) {
+    // keep traffic bounded: retire a far-away cruiser when there are too many
+    this.cullT = (this.cullT || 0) - dt;
+    if (this.cullT < 0) {
+      this.cullT = 5;
+      const cruisers = Drivers.filter((d) => !d.dead && d.mode === 'cruise' && !d.custom && !d.aggressive);
+      if (cruisers.length > 12) {
+        const cam = G.camera.position;
+        const far = cruisers.find((d) => Math.hypot(d.v.pos.x - cam.x, d.v.pos.z - cam.z) > 120);
+        if (far) {
+          far.dead = true;
+          const i = Drivers.indexOf(far);
+          if (i >= 0) Drivers.splice(i, 1);
+          far.v.group.remove(far.npc.char.group);
+          far.npc.inVehicle = null;
+          far.npc.remove();
+          far.v.remove();
+        }
+      }
+    }
     for (const d of Drivers.slice()) {
       if (d.dead) continue;
       if (d.v.driver !== d) {

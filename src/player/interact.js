@@ -94,7 +94,7 @@ export const Interact = {
     if (Player.vehicle) {
       UI.prompt('E', 'Exit ' + Player.vehicle.spec.name, 'C: camera · H: horn · SPACE: handbrake');
       if (Input.hit('KeyE')) this.exitVehicle();
-      this.vehicleNPCHits(Player.vehicle);
+      else this.vehicleNPCHits(Player.vehicle);
       return;
     }
     if (Player.sit) {
