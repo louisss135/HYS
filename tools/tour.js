@@ -12,7 +12,7 @@ const shots = JSON.parse(process.argv[2]);
   await p.evaluate(() => { window.__noPause = 1; HY.Game.play(); });
   await p.waitForTimeout(3000);
   for (const s of shots) {
-    await p.evaluate((s) => { if (s.time) HY.G.time = s.time; if (s.js) eval(s.js); HY.cam = s.cam; if (s.player) HY.Player.pos.set(...s.player); }, s);
+    await p.evaluate((s) => { if (s.time) HY.G.time = s.time; if (s.js) eval(s.js); if (s.cam !== undefined && s.cam !== null) HY.cam = s.cam; if (s.player) HY.Player.pos.set(...s.player); }, s);
     await p.waitForTimeout(s.wait || 3500);
     await p.screenshot({ path: 'tools/shots/' + s.name + '.png' });
   }

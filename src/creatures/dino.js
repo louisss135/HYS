@@ -613,7 +613,7 @@ export const Dinos = {
   },
   init() {
     if (!Places.rexPen) return;
-    Places.dinoRoute = [{ x: Places.rexPen.gate.x, z: Places.rexPen.gate.z }, { x: 0, z: -125 }, { x: 0, z: -95 }, { x: 0, z: -60 }, { x: 0, z: -15 }, { x: 15, z: 10 }, { x: -15, z: 10 }, { x: 0, z: -15 }];
+    Places.dinoRoute = [{ x: Places.rexPen.gate.x, z: Places.rexPen.gate.z }, { x: 0, z: -125 }, { x: 0, z: -95 }, { x: 0, z: -62 }, { x: 22, z: -48 }, { x: 24, z: -12 }, { x: 8, z: 12 }, { x: -16, z: 10 }, { x: -24, z: -12 }];
     new Dino('rex', Places.rexPen, 11);
     new Dino('trike', Places.trikePen, 21);
     new Dino('trike', Places.trikePen, 22);
