@@ -4,7 +4,7 @@ import { initRenderer, G, updateWorldLighting, renderFrame, applyQuality } from 
 import { buildTerrain, updateWater } from './world/ground.js';
 import { Static } from './render/geo.js';
 import { buildWorld, spawnPlazaVehicles, Places, zoneAt } from './world/map.js';
-import { buildDistricts } from './world/districts.js';
+import { buildDistricts, spawnDistrictVehicles } from './world/districts.js';
 import { Anims } from './world/props.js';
 import { updateNeons } from './world/buildings.js';
 import { Nav } from './world/nav.js';
@@ -51,7 +51,7 @@ async function boot() {
   Nav.build();
   await step('Parking the trucks...', 68);
   spawnPlazaVehicles();
-  Game.spawnDistrictVehicles && Game.spawnDistrictVehicles();
+  spawnDistrictVehicles();
   await step('Inviting the regulars...', 78);
   Game.populate();
   await step('Feeding the dinosaurs...', 88);

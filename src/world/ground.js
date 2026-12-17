@@ -17,6 +17,7 @@ function worldUV(g, scale) {
 
 // Flat polygon patch from [[x,z],...] at height y
 export function patch(points, material, y = 0.03, uvScale = 6, opts = {}) {
+  if (typeof material === 'string') material = mat(material, opts.tint ? { tint: opts.tint } : undefined);
   const shape = new THREE.Shape(points.map((p) => new THREE.Vector2(p[0], -p[1])));
   const g = new THREE.ShapeGeometry(shape, 6);
   g.rotateX(-Math.PI / 2);
@@ -146,7 +147,7 @@ export function heightOuter(x, z) {
 }
 
 export function buildTerrain() {
-  const size = 900, seg = 150;
+  const size = 900, seg = 220;
   const g = new THREE.PlaneGeometry(size, size, seg, seg);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
@@ -155,11 +156,16 @@ export function buildTerrain() {
     const x = p.getX(i), z = p.getZ(i);
     const h = heightOuter(x, z);
     p.setY(i, h);
-    const n = fbm(x * 0.03, z * 0.03, 3);
-    const dry = fbm(x * 0.008 + 50, z * 0.008, 2);
-    // tint: greener near the lake, drier elsewhere
-    const lake = Math.hypot(x + 140, z - 130) < 110 ? 1 : 0;
-    const r = 0.85 + dry * 0.35 - lake * 0.1, gg = 0.9 + n * 0.2, b = 0.8;
+    const n = fbm(x * 0.045, z * 0.045, 3);
+    const dry = smooth(clamp((fbm(x * 0.009 + 50, z * 0.009, 3) - 0.42) * 3.2, 0, 1));
+    const lush = smooth(clamp((fbm(x * 0.02 - 30, z * 0.02 + 7, 2) - 0.5) * 3, 0, 1));
+    const lake = clamp(1 - Math.hypot(x + 150, z - 80) / 90, 0, 1);
+    const k = 0.82 + n * 0.32;
+    let r = 0.78, gg = 0.95, b = 0.7;
+    r += dry * 0.42 - lush * 0.18 - lake * 0.15;
+    gg += dry * 0.08 - lush * 0.05 + lake * 0.05;
+    b += dry * 0.05 - lush * 0.12;
+    r *= k; gg *= k; b *= k;
     col[i * 3] = r;
     col[i * 3 + 1] = gg;
     col[i * 3 + 2] = b;

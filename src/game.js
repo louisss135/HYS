@@ -136,6 +136,11 @@ export const Game = {
         Interact.update(dt, t);
         Hands.update(dt, t);
       } else this.menuCamera(dt, t);
+      const dc = window.HY && window.HY.cam;
+      if (dc) {
+        G.camera.position.set(dc.x, dc.y, dc.z);
+        G.camera.rotation.set(dc.pitch || -0.5, dc.yaw || 0, 0, 'YXZ');
+      }
       Activities.update(dt, t);
       for (const v of Vehicles) v.update(dt);
       Traffic.update(dt, t);

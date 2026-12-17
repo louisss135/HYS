@@ -22,7 +22,7 @@ export const UI = {
     this.handlers = handlers;
     this.root = $('#ui');
     for (const n of ['hud', 'bubbles', 'menu', 'panel', 'fade']) {
-      const l = el('div', 'layer ' + n);
+      const l = el('div', 'layer ' + (n === 'panel' ? 'panels' : n));
       this.root.appendChild(l);
       this.layers[n] = l;
     }

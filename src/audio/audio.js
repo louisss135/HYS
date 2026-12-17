@@ -448,7 +448,7 @@ export const Audio = {
     const cx = cam.position.x, cz = cam.position.z;
     const plazaD = Math.hypot(cx, cz + 5);
     const crowd = clamp(1 - plazaD / 70, 0.08, 1) * (z === 'bar' ? 1.3 : 1);
-    const lakeD = Math.hypot(cx + 140, cz - 130);
+    const lakeD = Math.hypot(cx + 150, cz - 80);
     amb.crowd.gain.setTargetAtTime(crowd * 0.25, ctx.currentTime, 0.5);
     amb.wind.gain.setTargetAtTime(0.06 + clamp((plazaD - 60) / 150, 0, 0.15), ctx.currentTime, 0.5);
     amb.crickets.gain.setTargetAtTime(night * 0.5, ctx.currentTime, 1);

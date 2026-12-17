@@ -78,7 +78,7 @@ export function spectators(x, z, count, r0, r1, barkKind, anim = 'cheer', filter
   });
   return s;
 }
-function announce(text, x, z, maxD = 70) {
+export function announce(text, x, z, maxD = 70) {
   const d = Math.hypot(Player.pos.x - x, Player.pos.z - z);
   if (d < maxD) UI.feed(text);
 }
