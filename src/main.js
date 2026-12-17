@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+import { initRenderer, G, updateWorldLighting, renderFrame } from './render/renderer.js';
+import { buildTerrain, updateWater } from './world/ground.js';
+import { Static } from './render/geo.js';
+import { buildWorld, spawnPlazaVehicles } from './world/map.js';
+import { Anims } from './world/props.js';
+import { updateNeons } from './world/buildings.js';
+import { FX } from './fx/particles.js';
+import { Input } from './core/input.js';
+import { Player } from './player/player.js';
+import { Vehicles } from './vehicles/vehicle.js';
+
+const canvas = document.getElementById('gl');
+initRenderer(canvas);
+Input.init(canvas);
+FX.init();
+buildTerrain();
+buildWorld();
+Static.build(G.scene);
+spawnPlazaVehicles();
+Player.pos.set(0, 0, 24);
+Player.yaw = 0;
+window.HY = { G, Player, Vehicles, FX };
+let last = performance.now();
+window.__frames = 0;
+canvas.addEventListener('click', () => Input.lock());
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  Player.update(dt);
+  for (const v of Vehicles) v.update(dt);
+  for (const a of Anims) a.update(dt, t);
+  updateWorldLighting(dt, t, Player.pos);
+  updateNeons(t, G.night);
+  updateWater(t);
+  FX.update(dt, G.camera.position);
+  renderFrame();
+  Input.endFrame();
+  window.__frames++;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
