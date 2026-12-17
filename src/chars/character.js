@@ -514,7 +514,9 @@ export function buildCharacter(L) {
   mesh.bind(skel);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  mesh.frustumCulled = false; // handled by Character LOD
+  // fixed bounds (skinned bounds are expensive to recompute) so the renderer can frustum-cull characters
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.0 * s, 0), 1.7 * s);
+  mesh.frustumCulled = true;
   return { mesh, bones, P, s };
 }
 

@@ -21,6 +21,7 @@ import { Achievements } from './player/achievements.js';
 import { Traffic } from './vehicles/traffic.js';
 import { Dinos } from './creatures/dino.js';
 import { Sports } from './activities/sports.js';
+import { Foliage } from './world/foliage.js';
 import { Activities } from './activities/activities.js';
 import { clamp, lerp, damp } from './core/util.js';
 
@@ -169,6 +170,7 @@ export const Game = {
     updateWorldLighting(sim ? dt : 0, t, st === 'menu' ? _v.set(0, 0, 0) : Player.pos);
     updateNeons(t, G.night);
     updateWater(t);
+    Foliage.update(t);
     FX.update(sim ? dt : 0, G.camera.position);
     Audio.update(dt, t);
     if (st === 'play' || st === 'pause' || st === 'inv') {

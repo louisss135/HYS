@@ -16,11 +16,11 @@ function wheel(r, w, opts = {}) {
     const a = (i / n) * Math.PI * 2;
     b.add(mat('rubber'), geo.box(w * 0.95, r * 0.12, r * 0.22, { y: Math.cos(a) * r, z: Math.sin(a) * r, rx: -a, color: 0x101010 }));
   }
-  b.add(mat('chrome'), geo.cyl(r * 0.55, r * 0.55, w + 0.02, 14, { rz: Math.PI / 2, color: opts.rim ?? 0xcccccc }));
-  b.add(mat('vc'), geo.cyl(r * 0.2, r * 0.2, w + 0.04, 8, { rz: Math.PI / 2, color: 0x333333 }));
+  b.add(mat('vcShiny'), geo.cyl(r * 0.55, r * 0.55, w + 0.02, 14, { rz: Math.PI / 2, color: opts.rim ?? 0xcccccc }));
+  b.add(mat('vcShiny'), geo.cyl(r * 0.2, r * 0.2, w + 0.04, 8, { rz: Math.PI / 2, color: 0x333333 }));
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    b.add(mat('chrome'), geo.box(w + 0.03, r * 0.08, r * 0.5, { y: Math.cos(a) * r * 0.3, z: Math.sin(a) * r * 0.3, rx: -a, color: opts.rim ?? 0xbbbbbb }));
+    b.add(mat('vcShiny'), geo.box(w + 0.03, r * 0.08, r * 0.5, { y: Math.cos(a) * r * 0.3, z: Math.sin(a) * r * 0.3, rx: -a, color: opts.rim ?? 0xbbbbbb }));
   }
   const g = b.toGroup();
   const spin = new THREE.Group();

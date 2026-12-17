@@ -336,5 +336,9 @@ export function renderFrame() {
   _lastRT = now;
   const h = G.grade.uniforms.hurt;
   if (h.value > 0) h.value = Math.max(0, h.value - dt * 1.4);
+  const info = G.renderer.info;
+  info.autoReset = false;
+  info.reset();
   G.composer.render();
+  G.stats = { calls: info.render.calls, tris: info.render.triangles };
 }

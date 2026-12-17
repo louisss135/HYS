@@ -152,7 +152,7 @@ export class Builder {
 }
 
 // Static batcher: chunked by world position to allow frustum culling.
-const CHUNK = 48;
+const CHUNK = 96;
 export const Static = {
   buckets: new Map(),
   meshes: [],

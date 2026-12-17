@@ -52,7 +52,7 @@ function skinMat() {
 }
 function part(fn) {
   const b = new Builder();
-  fn(b, skinMat(), mat('vc'));
+  fn(b, skinMat(), skinMat());
   const g = b.toGroup();
   g.traverse((o) => o.isMesh && (o.castShadow = true));
   return g;
@@ -655,7 +655,7 @@ export const Dinos = {
     const cam = G.camera.position;
     for (const d of DinoList) {
       const dist = Math.hypot(d.pos.x - cam.x, d.pos.z - cam.z);
-      d.m.root.visible = dist < 260;
+      d.m.root.visible = dist < 170;
       if (dist > 160 && !d.escaped) continue;
       d.update(dt, t);
     }

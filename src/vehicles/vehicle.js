@@ -242,6 +242,15 @@ export class Vehicle {
   }
   sync(dt = 0) {
     const g = this.group;
+    // distance LOD: hide far vehicles, drop shadows past mid range
+    const cam = G.camera.position;
+    const cd = Math.hypot(this.pos.x - cam.x, this.pos.z - cam.z);
+    g.visible = cd < 170;
+    const sh = cd < 45;
+    if (sh !== this._sh) {
+      this._sh = sh;
+      g.traverse((o) => o.isMesh && (o.castShadow = sh));
+    }
     g.position.copy(this.pos);
     g.rotation.order = 'YXZ';
     g.rotation.y = this.heading;

@@ -625,14 +625,14 @@ export const NPCSys = {
       const every = lod === 0 ? 1 : lod === 1 ? 2 : 4;
       if ((frame + i) % every === 0) n.update(dt * every, t, player, lod);
       // animation + visibility
-      const vis = d < 170;
+      const vis = d < 150;
       n.char.group.visible = vis;
       if (vis) {
         const aEvery = d < 30 ? 1 : d < 70 ? 2 : 4;
         if (behind && d > 12) {
           if ((frame + i) % 6 === 0) n.char.update(dt * 6);
         } else if ((frame + i) % aEvery === 0) n.char.update(dt * aEvery);
-        n.char.mesh.castShadow = d < 40;
+        n.char.mesh.castShadow = d < 32;
       }
     }
   },

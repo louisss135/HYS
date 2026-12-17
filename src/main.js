@@ -10,6 +10,7 @@ import { updateNeons } from './world/buildings.js';
 import { Nav } from './world/nav.js';
 import { Col } from './world/collide.js';
 import { Sports } from './activities/sports.js';
+import { Foliage } from './world/foliage.js';
 import { FX } from './fx/particles.js';
 import { Input } from './core/input.js';
 import { Settings, Progress, saveProgress } from './core/settings.js';
@@ -53,6 +54,7 @@ async function boot() {
   Static.build(G.scene);
   await step('Teaching people to walk...', 60);
   Nav.build();
+  Foliage.build();
   await step('Parking the trucks...', 68);
   spawnPlazaVehicles();
   spawnDistrictVehicles();
