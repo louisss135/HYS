@@ -195,7 +195,7 @@ function buildBar() {
 
 // ------------------------------------------------------------------ stage
 function buildStage() {
-  const sx = 34, sz = 0;
+  const sx = 28, sz = 0;
   const b = new Builder();
   const w = 9, d = 14, h = 1.3;
   b.add(mat('wood'), geo.box(w, 0.15, d, { y: h, uv: 2 }));
@@ -256,7 +256,7 @@ function buildStage() {
 // ------------------------------------------------------------------ plaza
 function buildPlaza() {
   // ground surfaces
-  rectPatch(-44, -44, 46, 22, mat('concrete'), 0.03, 4);
+  rectPatch(-38, -42, 40, 22, mat('concrete'), 0.03, 8);
   circlePatch(0, 3, 11, 11, mat('dirt'), 0.045, 5);
   circlePatch(0, 3, 6, 6, mat('gravel'), 0.055, 3);
   rectPatch(-36, 22, 36, 44, mat('asphalt'), 0.04, 6);
@@ -288,22 +288,22 @@ function buildPlaza() {
   Places.foodTrucks = [];
   trucks.forEach(([n, c, a], i) => {
     const z = -12 + i * 11;
-    const t = P('foodTruck', -34, z, Math.PI / 2, { color: c, awning: a, sign: n, signBg: '#1a0d06' });
-    Places.foodTrucks.push({ name: n, x: -31.6, z: z + 0.4, face: -Math.PI / 2, item: i === 0 ? 'burger' : i === 1 ? 'hotdog' : 'meat' });
+    const t = P('foodTruck', -29, z, Math.PI / 2, { color: c, awning: a, sign: n, signBg: '#1a0d06' });
+    Places.foodTrucks.push({ name: n, x: -26.6, z: z + 0.4, face: -Math.PI / 2, item: i === 0 ? 'burger' : i === 1 ? 'hotdog' : 'meat' });
   });
   // picnic area
   for (let i = 0; i < 6; i++) {
-    const x = -22 + (i % 2) * 5.5, z = -10 + Math.floor(i / 2) * 8;
+    const x = -17 + (i % 2) * 5, z = -9 + Math.floor(i / 2) * 7.5;
     P('picnicTable', x, z, 0.1 * (i % 3), { zone: 'picnic' });
   }
   // umbrella tables in front of bar
   for (let i = 0; i < 4; i++) P('umbrellaTable', -15 + i * 10, -12.5 + (i % 2) * 1.5, 0, { color: [0xd02020, 0xf0c020, 0x2060d0, 0xd02020][i] });
   // arm wrestling corner
-  P('armTable', 14, -8, 0.2);
-  Places.armWrestle = { x: 14, z: -8, ry: 0.2 };
+  P('armTable', 21, -14, 0.2);
+  Places.armWrestle = { x: 21, z: -14, ry: 0.2 };
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI + Math.PI * 0.5 + 0.2;
-    Spots.push({ x: 14 + Math.cos(a) * 2.6, z: -8 + Math.sin(a) * 2.6 + 0.6, y: 0, face: Math.atan2(-Math.cos(a), -Math.sin(a)), type: 'stand', anim: 'cheer', zone: 'arm', spect: true, owner: null });
+    Spots.push({ x: 21 + Math.cos(a) * 2.6, z: -14 + Math.sin(a) * 2.6 + 0.6, y: 0, face: Math.atan2(-Math.cos(a), -Math.sin(a)), type: 'stand', anim: 'cheer', zone: 'arm', spect: true, owner: null });
   }
   // mechanical bull
   P('mechBull', -24, -24, 0);
@@ -338,8 +338,8 @@ function buildPlaza() {
   for (let i = 0; i < 5; i++) P('hay', 8 + i * 1.3, 18 + (i % 2) * 0.7, 0.3 * i);
   P('cooler', -4, 12, 0.4);
   P('cooler', 5, -5, 1.1);
-  P('grill', -26, 14, 0.3);
-  P('grill', -18, 16, -0.4);
+  P('grill', -22, 15, 0.3);
+  P('grill', -14, 17, -0.4);
   // welcome arch over south entrance
   const ab = new Builder();
   for (const x of [-7, 7]) ab.add(mat('wood'), geo.box(0.8, 8, 0.8, { x, y: 4, uv: 1.5 }));

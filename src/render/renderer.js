@@ -310,7 +310,7 @@ export function updateWorldLighting(dt, t, focus) {
   G.sky.position.copy(G.camera.position);
   G.scene.fog.color.copy(fog);
   if (G.mountains) G.mountains.material.color.copy(fog).lerp(top, 0.25).multiplyScalar(0.72);
-  G.scene.fog.density = 0.0038 + night * 0.002;
+  G.scene.fog.density = 0.0024 + night * 0.0016;
   // directional: sun by day, moon by night
   const dir = sunDir.y > -0.05 ? sunDir : _v.set(-sunDir.x, Math.max(0.35, -sunDir.y), -sunDir.z).normalize();
   G.sun.position.copy(focus).addScaledVector(dir, 150);
