@@ -95,7 +95,7 @@ function buildArena() {
   circlePatch(A.x, A.z, A.rx + 12, A.rz + 12, 'gravel', 0.025, 8, 48);
   rectPatch(A.x - 6, A.z + A.rz, A.x + 6, -4, 'gravel', 0.03, 6);
   // mud pit
-  circlePatch(A.x - 14, A.z + 8, 5, 3.5, 'dirt', 0.045, 3, 24, { tint: 0x4a3420 });
+  circlePatch(A.x - 14, A.z + 8, 5, 3.5, 'dirt', 0.045, 3, 24, { tint: 0x9a7a58 });
   // barrier ring (tyre-wall style concrete with metal fence on top) with a gate gap facing south
   const ring = ellipse(A.x, A.z, A.rx, A.rz, 28);
   run('barrier', ring, {}, [6, 7]);

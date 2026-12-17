@@ -14,8 +14,13 @@ Build: `npm i && node build.js` → `index.html` (single offline file). Screensh
 - Districts: Beast Arena (crushable wrecks, ramps, stands), Dino World (rex/trike/stego/raptors, feeding, petting, escape), Beer Lake (docks, boats, beach bar, fishing spots), Garage District (3 garages, gas station, scrapyard, car wash), Backyard District (houses, pools, trailers, BBQ, parties)
 - Achievements (23), first-play intro message
 
+- District events: monster truck show (laps, tabletop jumps, crushes, donuts, crowd in stands), demolition derby (player can join), lake party + jet ski race, backyard pool party (cannonballs), garage burnout contest, T-rex feeding show
+- Player: fishing minigame at the docks (7 catches incl. a legendary), checkpoint races (street race vs rival on the ring road, lake time trial, arena run), cannonball reward
+- Perf: frustum-culled characters, vehicle/dino distance LOD + shadow range, merged wheels, 96 m static chunks (~790 draw calls at the plaza, down from ~1340)
+- Instanced wind-animated grass & wildflowers
+- Debug: `HY.sim(sec)` fast-forwards the sim headless, `window.__noPause=1` keeps play without pointer lock, `tools/simtest.js`
+
 ## Next
-- District events: monster truck show + demolition derby (arena), lake party/jet ski race, backyard party bust, garage burnout contest
-- Player activities: fishing minigame, swimming, races vs player, boxing
-- Driver npc.pos sync, hurt uniform decay
-- Performance pass (LOD, culling), polish, more detail
+- Boxing ring / bar brawl tournament, more NPC variety in districts
+- Further perf: merge vehicle body materials, impostors for far trees
+- Polish: sound for lake/pool boombox balance, more ambient detail per district, night lighting in districts
