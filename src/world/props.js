@@ -571,6 +571,25 @@ P.campfire = () => {
   return { b, col: [{ t: 'c', x: 0, z: 0, r: 0.6, h: 0.3 }], lights: [{ x: 0, y: 1, z: 0, color: 0xff7a20, i: 1.6, r: 12, f: 0.35 }], fx: [{ type: 'fire', x: 0, y: 0.15, z: 0, s: 0.6 }] };
 };
 
+P.fern = (o = {}) => {
+  // prehistoric-looking fern: arching flattened fronds around a core
+  const b = new Builder();
+  const r = makeRng(o.seed || 9);
+  const n = 7 + Math.floor(r() * 4);
+  const s = o.s || r.range(0.8, 1.4);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + r.range(-0.2, 0.2);
+    const len = r.range(0.9, 1.4) * s;
+    b.add(V(), geo.cone(0.16 * s, len, 4, { x: Math.cos(a) * len * 0.35, y: 0.35 * s, z: Math.sin(a) * len * 0.35, sz: 0.25, rx: 0, rz: 0, ry: -a, color: r.pick([0x3e7a2a, 0x4e8a30, 0x356a22]) }).rotateZ(0));
+  }
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + 0.3;
+    b.add(V(), geo.box(0.12 * s, 0.03, 1.1 * s, { x: Math.cos(a) * 0.5 * s, y: 0.32 * s, z: Math.sin(a) * 0.5 * s, ry: Math.PI / 2 - a, rx: 0.5, color: r.pick([0x4a8a2e, 0x3a7426]) }));
+  }
+  b.add(V(), geo.sphere(0.22 * s, 6, 5, { y: 0.12 * s, sy: 0.6, color: 0x3a2a18 }));
+  return { b, col: [] };
+};
+
 P.mailbox = (o = {}) => {
   const b = new Builder();
   b.add(W(), geo.box(0.1, 1.05, 0.1, { y: 0.52, color: 0x6a4a2a }));

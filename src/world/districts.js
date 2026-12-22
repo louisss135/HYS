@@ -272,6 +272,13 @@ function buildDino() {
   Places.rexPen = pen(40, -152, 21, 'metalFence', 4.6, Math.PI, 'dino', 24);
   Places.trikePen = pen(-38, -146, 17, 'fence', 1.3, 0, 'dino', 18);
   Places.raptorPen = pen(-30, -177, 8.5, 'metalFence', 4.2, 0.2, 'dino', 14);
+  // jungle undergrowth inside and around the pens
+  for (const [pp, rad, n] of [[[40, -152], 21, 22], [[-38, -146], 17, 14], [[-30, -177], 8.5, 8]]) {
+    for (let i = 0; i < n; i++) {
+      const a = r() * TAU, d = rad * (i % 2 ? r.range(0.55, 0.88) : r.range(1.12, 1.4));
+      P(i % 4 === 3 ? 'bush' : 'fern', pp[0] + Math.cos(a) * d, pp[1] + Math.sin(a) * d, r() * TAU, { seed: 300 + i, s: r.range(0.9, 1.6) });
+    }
+  }
   // gift shop & cafe
   building({ x: 18, z: -124, ry: -Math.PI / 2, w: 12, d: 7, h: 4, wall: 'plaster', wallTint: 0xe0c890, trim: 0x2a5a2a, roof: 'gable', open: true, floor: 'tile', doors: [{ side: 'front', o: 0, w: 2.4, h: 2.6 }], windows: [{ side: 'front', o: -4, w: 2.4, h: 1.4, y0: 1 }, { side: 'front', o: 4, w: 2.4, h: 1.4, y0: 1 }], glassLit: 0xffe0a0 });
   neonSign(['GIFT SHOP'], 14.3, 3.6, -124, -Math.PI / 2, 5, 0.9, '#ffd040', { light: 1, range: 8 });

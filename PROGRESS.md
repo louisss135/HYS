@@ -3,7 +3,7 @@
 Build: `npm i && node build.js` → `index.html` (single offline file). Screenshot test: `node tools/shot.js out.png 20000`, district tour: `node tools/tour.js '[{"name":"x","cam":{"x":0,"y":30,"z":0,"pitch":-0.6,"yaw":0}}]'` (debug camera via `window.HY.cam`).
 
 ## Done
-- Ambient detail: garage forecourt (oil drums, burn barrel, tire stacks, project cars, flags), backyard mailboxes, lawn flamingos & gnomes
+- Ambient detail: garage forecourt (oil drums, burn barrel, tire stacks, project cars, flags), backyard mailboxes, lawn flamingos & gnomes, jungle ferns around the dino pens
 - Audio: linear-falloff party boomboxes, district ambient one-shots (garage clanks, distant dino calls, arena crowd, lake splashes)
 - Night lighting: festoon lights along Beer Lake beach, tiki torches on docks
 - Renderer (bloom, grading, sky, day/night, fog, pooled lights, quality presets), procedural textures
@@ -26,4 +26,4 @@ Build: `npm i && node build.js` → `index.html` (single offline file). Screensh
 ## Next
 - Bar brawl tournament bracket (optional)
 - Further perf: merge vehicle body materials, impostors for far trees
-- Polish: more ambient visual detail (arena, dino world)
+- Polish: more ambient visual detail (arena)
