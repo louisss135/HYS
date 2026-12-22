@@ -463,6 +463,17 @@ function buildGarage() {
     garages.push({ x, z });
   }
   Places.garages = garages;
+  // forecourt clutter: oil drums, burn barrel, tire stacks, a project car, flags and festoons
+  const oil = [0x2a5a8a, 0xb02a1a, 0x2a6a2a, 0x3a3a3a];
+  for (const [i, g] of garages.entries()) {
+    const gf = frame(g.x, g.z, 0);
+    for (let k = 0; k < 3; k++) gf.P('barrel', 7.6 + (k % 2) * 0.7, 7 + k * 0.65, 0, { color: oil[(i + k) % 4] });
+    gf.P('tires', -7.6, 7.4, 0.4);
+    if (i === 1) gf.P('barrel', 0, 10.5, 0, { fire: true });
+    else gf.P('carWreck', i === 0 ? 3.5 : -3.5, 11, i === 0 ? 0.25 : -0.3, { seed: 40 + i, crush: 0.05 });
+  }
+  P('flag', -104.5, -38.5, 0, { text: 'OPEN 24/7', bg: '#1a1a1a', h: 7 });
+  P('flag', -161.5, -38.5, 0, { text: 'V8 OR DIE', bg: '#c84a10', h: 7 });
   // gas station south of the road
   const gx = -118, gz = -2;
   const cb = new Builder();
@@ -594,7 +605,9 @@ function buildBackyards() {
         }
         f.P('flag', 8, 2, 0, { color: 0xc81e1e });
       }
-      f.P('mailbox' in PROPS ? 'mailbox' : 'trash', 7, 13, 0);
+      f.P('mailbox', 4.2, 13.5, Math.PI, { color: [0x2a3a5a, 0xb02a1a, 0x2a2a2a, 0x3a6a3a][k % 4] });
+      for (let i = 0; i < 2 + (k % 2); i++) f.P('flamingo', -6.5 + i * 0.8, 13 + (i % 2) * 0.6, 0.4 - i * 0.6);
+      if (k % 3 === 0) f.P('gnome', -3.4, 12.8, 0.3);
       f.P('tree', -8, 9, 0, { seed: k * 13 });
       f.P('bush', -5, 9.5, 0, { seed: k * 17 });
       k++;

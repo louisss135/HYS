@@ -571,6 +571,36 @@ P.campfire = () => {
   return { b, col: [{ t: 'c', x: 0, z: 0, r: 0.6, h: 0.3 }], lights: [{ x: 0, y: 1, z: 0, color: 0xff7a20, i: 1.6, r: 12, f: 0.35 }], fx: [{ type: 'fire', x: 0, y: 0.15, z: 0, s: 0.6 }] };
 };
 
+P.mailbox = (o = {}) => {
+  const b = new Builder();
+  b.add(W(), geo.box(0.1, 1.05, 0.1, { y: 0.52, color: 0x6a4a2a }));
+  b.add(M(), geo.box(0.26, 0.24, 0.5, { y: 1.15, color: o.color ?? 0x2a3a5a }));
+  b.add(M(), geo.cyl(0.13, 0.13, 0.5, 10, { y: 1.27, rx: Math.PI / 2, color: o.color ?? 0x2a3a5a }));
+  b.add(M(), geo.box(0.03, 0.2, 0.06, { x: 0.15, y: 1.35, z: -0.12, color: 0xd02020 }));
+  return { b, col: [{ t: 'c', x: 0, z: 0, r: 0.12, h: 1.3 }] };
+};
+
+P.flamingo = () => {
+  // plastic lawn flamingo
+  const b = new Builder();
+  const pink = 0xff5aa0;
+  for (const x of [-0.04, 0.04]) b.add(M(), geo.cyl(0.008, 0.008, 0.55, 4, { x, y: 0.27, color: 0x222222 }));
+  b.add(M(), geo.sphere(0.13, 10, 8, { y: 0.62, sx: 0.8, sz: 1.5, color: pink }));
+  b.add(M(), geo.cyl(0.025, 0.03, 0.32, 6, { y: 0.82, z: 0.14, rx: -0.3, color: pink }));
+  b.add(M(), geo.sphere(0.055, 8, 6, { y: 0.98, z: 0.2, color: pink }));
+  b.add(M(), geo.cone(0.025, 0.1, 6, { y: 0.96, z: 0.28, rx: Math.PI / 2 + 0.5, color: 0x1a1a1a }));
+  return { b, col: [] };
+};
+
+P.gnome = () => {
+  const b = new Builder();
+  b.add(M(), geo.cyl(0.11, 0.13, 0.25, 8, { y: 0.12, color: 0x2a5ab0 }));
+  b.add(M(), geo.sphere(0.09, 8, 6, { y: 0.32, color: 0xf0c8a0 }));
+  b.add(M(), geo.cone(0.07, 0.12, 8, { y: 0.27, z: 0.05, rx: 0.4, color: 0xf0f0f0 }));
+  b.add(M(), geo.cone(0.09, 0.22, 8, { y: 0.48, color: 0xd02020 }));
+  return { b, col: [] };
+};
+
 P.torch = () => {
   // bamboo tiki torch
   const b = new Builder();
