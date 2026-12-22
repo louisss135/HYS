@@ -24,5 +24,5 @@ Build: `npm i && node build.js` → `index.html` (single offline file). Screensh
 - Debug: `HY.sim(sec)` fast-forwards the sim headless, `window.__noPause=1` keeps play without pointer lock, `tools/simtest.js`
 
 ## Next
-- Bar brawl tournament bracket (optional)
-- Further perf: merge vehicle body materials, impostors for far trees
+- Nothing required. Last perf check (2026-12-22): ~800 draw calls / ~0.9M tris incl. shadow pass at the plaza and districts, acceptable for desktop GPUs, so tree impostors and vehicle material merging are deferred.
+- Optional ideas if Louis asks for more: bar brawl tournament bracket, more NPC outfits.
