@@ -415,6 +415,14 @@ function buildLake() {
   const [stx, stz] = lp(0.7, 1.6);
   P('speaker', stx, stz, Math.atan2(L.x - stx, L.z - stz));
   Places.lakeSpeaker = { x: stx, z: stz };
+  // festoon lights strung along the beach
+  const festoon = [[-0.75, 1.62], [-0.3, 1.58], [0.15, 1.9], [0.7, 1.72], [1.1, 1.6]];
+  for (let i = 0; i < festoon.length - 1; i++) {
+    const [x1, z1] = lp(...festoon[i]), [x2, z2] = lp(...festoon[i + 1]);
+    P('stringLights', x1, z1, 0, { dx: x2 - x1, dz: z2 - z1, h: 4.2, sag: 0.9 });
+  }
+  // tiki torches at the dock heads
+  for (const d of [d1, d2, d3]) for (const s of [-1, 1]) P('torch', d.x + Math.cos(d.dir) * 1.1 * s, d.z - Math.sin(d.dir) * 1.1 * s, 0);
   for (let i = 0; i < 6; i++) {
     const [dx, dz] = lp(0.55 + (i % 3) * 0.12, 1.38 + Math.floor(i / 3) * 0.1);
     spot(dx, dz, Math.atan2(stx - dx, stz - dz), 'dance', 'beach');

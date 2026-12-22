@@ -571,6 +571,15 @@ P.campfire = () => {
   return { b, col: [{ t: 'c', x: 0, z: 0, r: 0.6, h: 0.3 }], lights: [{ x: 0, y: 1, z: 0, color: 0xff7a20, i: 1.6, r: 12, f: 0.35 }], fx: [{ type: 'fire', x: 0, y: 0.15, z: 0, s: 0.6 }] };
 };
 
+P.torch = () => {
+  // bamboo tiki torch
+  const b = new Builder();
+  b.add(V(), geo.cyl(0.045, 0.06, 2.1, 6, { y: 1.05, color: 0xb89a5a }));
+  for (const y of [0.5, 1.1, 1.7]) b.add(V(), geo.cyl(0.065, 0.065, 0.06, 6, { y, color: 0x6a4a2a }));
+  b.add(V(), geo.cyl(0.11, 0.07, 0.28, 7, { y: 2.2, color: 0x3a2a1a }));
+  return { b, col: [{ t: 'c', x: 0, z: 0, r: 0.08, h: 2.2 }], lights: [{ x: 0, y: 2.6, z: 0, color: 0xff8a30, i: 0.9, r: 8, f: 0.35 }], fx: [{ type: 'fire', x: 0, y: 2.36, z: 0, s: 0.25 }] };
+};
+
 P.toolbench = () => {
   const b = new Builder();
   b.add(W(), geo.box(2.2, 0.08, 0.8, { y: 0.95 }));
