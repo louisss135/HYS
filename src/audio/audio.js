@@ -422,9 +422,15 @@ export const Audio = {
     this.boxes = this.boxes || {};
     let b = this.boxes[id];
     if (!b) {
-      const p = panner({ x: pos.x, y: 2, z: pos.z }, 6, 110);
+      // linear falloff so party boomboxes fade out fully before the next district
+      const p = panner({ x: pos.x, y: 2, z: pos.z }, 5, 85);
+      p.distanceModel = 'linear';
+      p.rolloffFactor = 1;
+      const g = ctx.createGain();
+      g.gain.value = 1.6; // linear model is quieter near the source than inverse
+      g.connect(p);
       p.connect(musicBus);
-      b = this.boxes[id] = new Band(p, { gain: 1.0, lofi: true });
+      b = this.boxes[id] = new Band(g, { gain: 0.8, lofi: true });
       this.bands['box_' + id] = b;
     }
     if (on) b.start(song ?? Math.floor(rng() * SONGS.length));
@@ -468,6 +474,17 @@ export const Audio = {
     amb.water.gain.setTargetAtTime(clamp(1 - (lakeD - 50) / 40, 0, 1) * 0.3, ctx.currentTime, 0.5);
     // day birds
     if (night < 0.4 && Math.random() < dt * 0.25 * (1 - night)) this.bird();
+    // district one-shots: workshop clanks, distant dino calls, arena crowd swells, lake splashes
+    if (Math.random() < dt * 0.5) {
+      const r = Math.random();
+      const garageD = Math.hypot(cx + 133, cz + 40);
+      const dinoD = Math.hypot(cx, cz + 150);
+      const arenaD = Math.hypot(cx - 145, cz + 38);
+      if (garageD < 60 && r < 0.6) this.sfx(r < 0.3 ? 'metal' : 'clink', { x: -133 + (Math.random() - 0.5) * 40, y: 1, z: -46 }, 0.5, 4);
+      else if (dinoD < 150 && r < 0.25) this.sfx('roar', { x: (Math.random() - 0.5) * 80, y: 3, z: -150 - Math.random() * 30 }, 0.35, 20);
+      else if (arenaD < 80 && r < 0.3) this.sfx('cheer', { x: 145, y: 3, z: -38 }, 0.25, 12);
+      else if (lakeD < 50 && r < 0.4) this.sfx('splash', { x: -150 + (Math.random() - 0.5) * 30, y: 0, z: 80 + (Math.random() - 0.5) * 20 }, 0.3, 6);
+    }
     // bonfire crackle
     if (Math.random() < dt * 6 && Math.hypot(cx, cz - 3) < 30) this.crackle(this.fireP);
     // engines

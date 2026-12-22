@@ -3,6 +3,7 @@
 Build: `npm i && node build.js` → `index.html` (single offline file). Screenshot test: `node tools/shot.js out.png 20000`, district tour: `node tools/tour.js '[{"name":"x","cam":{"x":0,"y":30,"z":0,"pitch":-0.6,"yaw":0}}]'` (debug camera via `window.HY.cam`).
 
 ## Done
+- Audio: linear-falloff party boomboxes, district ambient one-shots (garage clanks, distant dino calls, arena crowd, lake splashes)
 - Night lighting: festoon lights along Beer Lake beach, tiki torches on docks
 - Renderer (bloom, grading, sky, day/night, fog, pooled lights, quality presets), procedural textures
 - Plaza + saloon + stage, roads, terrain with color variation, mountains
@@ -22,6 +23,6 @@ Build: `npm i && node build.js` → `index.html` (single offline file). Screensh
 - Debug: `HY.sim(sec)` fast-forwards the sim headless, `window.__noPause=1` keeps play without pointer lock, `tools/simtest.js`
 
 ## Next
-- Boxing ring / bar brawl tournament, more NPC variety in districts
+- Bar brawl tournament bracket (optional)
 - Further perf: merge vehicle body materials, impostors for far trees
-- Polish: sound for lake/pool boombox balance, more ambient detail per district
+- Polish: more ambient visual detail per district
