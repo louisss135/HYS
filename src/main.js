@@ -1,6 +1,6 @@
 // HELL YEAH Simulator — entry point: boot, menu, game loop.
 import * as THREE from 'three';
-import { initRenderer, G, updateWorldLighting, renderFrame, applyQuality } from './render/renderer.js';
+import { initRenderer, G, updateWorldLighting, renderFrame, applyQuality, adaptResolution } from './render/renderer.js';
 import { buildTerrain, updateWater } from './world/ground.js';
 import { Static } from './render/geo.js';
 import { buildWorld, spawnPlazaVehicles, Places, zoneAt } from './world/map.js';
@@ -97,6 +97,21 @@ async function boot() {
   };
   // warm up simulation so the world is already busy
   for (let i = 0; i < 40; i++) NPCSys.update(0.25, i * 0.25, Player);
+  // pre-compile every shader now (behind the loading screen) instead of hitching mid-game
+  try {
+    const hidden = [];
+    G.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    G.renderer.compile(G.scene, G.camera);
+    for (const o of hidden) o.visible = false;
+    // upload textures up front too
+    const seen = new Set();
+    G.scene.traverse((o) => {
+      for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap']) if (m[k] && m[k].image && !seen.has(m[k])) {
+        seen.add(m[k]);
+        G.renderer.initTexture(m[k]);
+      }
+    });
+  } catch (e) {}
   requestAnimationFrame(loop);
 }
 
@@ -115,6 +130,7 @@ function loop(now) {
     fpsAcc = 0;
     fpsN = 0;
   }
+  if (Game.state === 'play') adaptResolution(rdt);
   Game.update(dt, t, fps);
   Input.endFrame();
   window.__frames++;

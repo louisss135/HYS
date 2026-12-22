@@ -223,6 +223,14 @@ export const UI = {
     clearTimeout(this._tt);
     this._tt = setTimeout(() => t.remove(), dur);
   },
+  lockHint(on) {
+    if (on === !!this._lh) return;
+    if (on) this.layers.hud.appendChild((this._lh = el('div', 'lockhint display', 'Click to take control')));
+    else {
+      this._lh.remove();
+      this._lh = null;
+    }
+  },
   intro(text, dur = 6000) {
     const d = el('div', 'intro display', text);
     this.layers.hud.appendChild(d);

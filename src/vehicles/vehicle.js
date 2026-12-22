@@ -49,15 +49,8 @@ export class Vehicle {
     this.airTime = 0;
     this.flips = 0;
     this.collider = null;
-    if (m.head && m.head.length) {
-      // one dynamic headlight spot per vehicle (cheap): only when driven at night
-      const sl = new THREE.SpotLight(0xfff0d0, 0, 40, 0.5, 0.5, 1.5);
-      sl.position.set(0, m.head[0][1], m.head[0][2]);
-      sl.target.position.set(0, 0, 14);
-      this.group.add(sl);
-      this.group.add(sl.target);
-      this.spot = sl;
-    }
+    // headlight spot comes from a small shared pool (see updateHeadlights)
+    this.head = m.head && m.head.length ? m.head[0] : null;
     G.scene.add(this.group);
     Vehicles.push(this);
     this.sync();
@@ -261,13 +254,11 @@ export class Vehicle {
       w.steer.rotation.y = w.isSteer ? this.steer * (w.z < 0 ? -0.6 : 1) : 0;
       w.spin.rotation.x = this.spin * (0.45 / w.r);
     }
-    if (this.spot) {
-      const on = this.driver && G.night > 0.3;
-      this.spot.intensity = on ? 60 : 0;
-    }
   }
   remove() {
     G.scene.remove(this.group);
+    // free the GPU buffers of this one-off model (materials are shared)
+    this.group.traverse((o) => o.isMesh && !o.isSkinnedMesh && o.geometry.dispose());
     const i = Vehicles.indexOf(this);
     if (i >= 0) Vehicles.splice(i, 1);
   }
@@ -277,4 +268,35 @@ export function spawnVehicle(type, x, z, heading, seed, opts) {
   const v = new Vehicle(type, x, z, heading, seed, opts);
   for (const w of v.wheels) w.isSteer = w.st || (v.spec.fourWS && w.z < 0);
   return v;
+}
+
+// Assign the pooled headlight spots to the nearest driven vehicles at night (player's first).
+const _hv = new THREE.Vector3();
+export function updateHeadlights(playerVehicle) {
+  const spots = G.spots;
+  if (!spots) return;
+  let list = [];
+  if (G.night > 0.3) {
+    const cam = G.camera.position;
+    for (const v of Vehicles) {
+      if (!v.head || !v.driver || !v.group.visible) continue;
+      const d = v === playerVehicle ? -1 : Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z);
+      if (d < 80) list.push([d, v]);
+    }
+    list.sort((a, b) => a[0] - b[0]);
+  }
+  for (let i = 0; i < spots.length; i++) {
+    const sl = spots[i];
+    const e = list[i];
+    if (!e) {
+      sl.intensity = 0;
+      continue;
+    }
+    const v = e[1];
+    v.group.updateMatrixWorld();
+    sl.position.copy(_hv.set(0, v.head[1], v.head[2]).applyMatrix4(v.group.matrixWorld));
+    sl.target.position.copy(_hv.set(0, 0, 14).applyMatrix4(v.group.matrixWorld));
+    sl.target.updateMatrixWorld();
+    sl.intensity = 60;
+  }
 }

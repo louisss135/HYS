@@ -191,6 +191,16 @@ export function initRenderer(canvas) {
     G.pool.push(p);
   }
 
+  // pooled vehicle headlight spots (fixed count, always in the scene: no shader recompiles)
+  G.spots = [];
+  for (let i = 0; i < 2; i++) {
+    const sl = new THREE.SpotLight(0xfff0d0, 0, 40, 0.5, 0.5, 1.5);
+    sl.castShadow = false;
+    scene.add(sl);
+    scene.add(sl.target);
+    G.spots.push(sl);
+  }
+
   setupComposer();
   applyQuality();
   addEventListener('resize', resize);
@@ -215,7 +225,7 @@ function setupComposer() {
 export function applyQuality() {
   const q = quality();
   const r = G.renderer;
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, q.maxPixelRatio) * q.scale);
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, q.maxPixelRatio) * q.scale * (G.dynScale || 1));
   r.shadowMap.enabled = Settings.shadows;
   G.sun.castShadow = Settings.shadows;
   if (G.sun.shadow.mapSize.x !== q.shadow) {
@@ -274,11 +284,9 @@ function updateLightPool(dt, t) {
     const e = i < n ? ranked[i] : null;
     if (!e) {
       p.intensity = 0;
-      p.visible = false;
       continue;
     }
     const l = e[1];
-    p.visible = true;
     p.position.copy(l.pos);
     p.color.copy(l.color);
     p.distance = l.range;
@@ -341,4 +349,21 @@ export function renderFrame() {
   info.reset();
   G.composer.render();
   G.stats = { calls: info.render.calls, tris: info.render.triangles };
+}
+
+// Adaptive resolution: when the frame rate stays low, render fewer pixels.
+// It only steps down (each step reallocates render targets, so going back up would cause hitches).
+let dynAcc = 0, dynN = 0, dynCool = 4;
+export function adaptResolution(rdt) {
+  dynAcc += rdt;
+  dynN++;
+  dynCool -= rdt;
+  if (dynAcc < 2) return;
+  const fps = dynN / dynAcc;
+  dynAcc = dynN = 0;
+  const s = G.dynScale || 1;
+  if (dynCool > 0 || document.hidden || fps >= 42 || s <= 0.55) return;
+  G.dynScale = Math.max(0.55, s - 0.15);
+  dynCool = 4;
+  applyQuality();
 }

@@ -10,7 +10,7 @@ import { FX } from './fx/particles.js';
 import { Input } from './core/input.js';
 import { Settings, Progress, saveProgress } from './core/settings.js';
 import { Player } from './player/player.js';
-import { Vehicles } from './vehicles/vehicle.js';
+import { Vehicles, updateHeadlights } from './vehicles/vehicle.js';
 import { NPC, NPCs, NPCSys, spawnCrowd } from './chars/npc.js';
 import { UI } from './ui/ui.js';
 import { Audio } from './audio/audio.js';
@@ -100,6 +100,7 @@ export const Game = {
   pause() {
     if (this.state !== 'play') return;
     this.state = 'pause';
+    UI.lockHint(false);
     Input.unlock();
     UI.showPause();
     Audio.duck(true);
@@ -113,14 +114,13 @@ export const Game = {
   update(dt, t, fps) {
     const st = this.state;
     if (st === 'play') {
-      if (!Input.locked && !this._lockGrace && !window.__noPause) {
-        // pointer lock lost (ESC) -> pause
-        this._lockLost = (this._lockLost || 0) + dt;
-        if (this._lockLost > 0.15) this.pause();
-      } else this._lockLost = 0;
+      // the player left the mouse capture -> pause (a capture the browser merely refused is not a pause)
+      if (Input.lostLock && !window.__noPause) this.pause();
+      UI.lockHint(Input.wantLock && !Input.locked && !window.__noPause);
       if (Input.hit('Escape')) this.pause();
       if (Input.hit('Tab')) {
         this.state = 'inv';
+        UI.lockHint(false);
         Input.unlock();
         UI.showInventory(Interact.inv, (i) => {
           Interact.sel = i;
@@ -155,6 +155,7 @@ export const Game = {
       if (st === 'play') Sports.update(dt, t);
       mark('act');
       for (const v of Vehicles) v.update(dt);
+      updateHeadlights(Player.vehicle);
       mark('veh');
       Traffic.update(dt, t);
       mark('traffic');

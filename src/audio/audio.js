@@ -45,6 +45,12 @@ function panner(pos, ref = 4, max = 120) {
   if (pos) setPos(p, pos);
   return p;
 }
+function near(x, z, r) {
+  return () => {
+    const c = G.camera.position;
+    return (c.x - x) ** 2 + (c.z - z) ** 2 < r * r;
+  };
+}
 function setPos(p, pos) {
   if (p.positionX) {
     p.positionX.value = pos.x;
@@ -72,6 +78,7 @@ class Band {
     this.step = 0;
     this.on = false;
     this.lofi = opts.lofi;
+    this.audible = opts.audible || null; // () => bool: skip creating notes nobody can hear
     if (opts.lofi) {
       const f = ctx.createBiquadFilter();
       f.type = 'bandpass';
@@ -115,8 +122,11 @@ class Band {
     if (!this.on) return;
     const S = SONGS[this.song];
     const sp = 60 / S.bpm / 4; // 16th note
-    while (this.next < ctx.currentTime + 0.25) {
-      this.play16(this.step, this.next, S, sp);
+    // after a stall, skip the missed notes instead of firing them all at once
+    if (this.next < ctx.currentTime - 0.05) this.next = ctx.currentTime + 0.05;
+    const hear = !this.audible || this.audible();
+    while (this.next < ctx.currentTime + 0.3) {
+      if (hear) this.play16(this.step, this.next, S, sp);
       this.next += sp * (S.drum === 'shuffle' && this.step % 2 === 0 ? 1.25 : S.drum === 'shuffle' ? 0.75 : 1);
       this.step = (this.step + 1) % 128;
     }
@@ -221,6 +231,7 @@ class Band {
 
 // ---------------------------------------------------------------- engines
 const engines = new Map();
+const engNear = [], engOn = new Set();
 function engineFor(v) {
   let e = engines.get(v);
   if (e) return e;
@@ -376,21 +387,23 @@ export const Audio = {
     // bar jukebox (positional), stage band (positional), menu/radio (direct)
     this.jukeP = panner({ x: -11.4, y: 2, z: -34.5 }, 3, 40);
     this.jukeP.connect(musicBus);
-    this.bands.juke = new Band(this.jukeP, { gain: 0.55, lofi: true });
+    this.bands.juke = new Band(this.jukeP, { gain: 0.55, lofi: true, audible: near(-11.4, -34.5, 45) });
     this.bands.juke.start(0);
     this.stageP = panner({ x: 28, y: 3, z: 0 }, 10, 220);
     this.stageP.connect(musicBus);
-    this.bands.stage = new Band(this.stageP, { gain: 1.4 });
+    this.bands.stage = new Band(this.stageP, { gain: 1.4, audible: near(28, 0, 200) });
     this.menuG = ctx.createGain();
     this.menuG.gain.value = 0;
     this.menuG.connect(musicBus);
-    this.bands.menu = new Band(this.menuG, { gain: 0.8 });
+    this.bands.menu = new Band(this.menuG, { gain: 0.8, audible: () => this.wantMenu !== false });
     this.bands.menu.start(0);
     for (const k of ['crowd', 'wind', 'crickets', 'water']) amb[k] = ambienceLayer(k);
     // bonfire crackle positional
     this.fireP = panner({ x: 0, y: 1, z: 3 }, 2, 30);
     this.fireP.connect(sfxBus);
     this.ready = true;
+    // frames stop in a hidden tab: silence it too, or engines drone on forever
+    document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
     this.menuMusic(this.wantMenu);
   },
   applyVolumes() {
@@ -430,7 +443,7 @@ export const Audio = {
       g.gain.value = 1.6; // linear model is quieter near the source than inverse
       g.connect(p);
       p.connect(musicBus);
-      b = this.boxes[id] = new Band(g, { gain: 0.8, lofi: true });
+      b = this.boxes[id] = new Band(g, { gain: 0.8, lofi: true, audible: near(pos.x, pos.z, 88) });
       this.bands['box_' + id] = b;
     }
     if (on) b.start(song ?? Math.floor(rng() * SONGS.length));
@@ -487,24 +500,30 @@ export const Audio = {
     }
     // bonfire crackle
     if (Math.random() < dt * 6 && Math.hypot(cx, cz - 3) < 30) this.crackle(this.fireP);
-    // engines
-    for (const [v] of engines) if (!v.group.parent || Math.hypot(v.pos.x - cx, v.pos.z - cz) > 140) killEngine(v);
+    // engines: only the 5 nearest running ones make sound, every other voice is released
     const VS = window.HY ? window.HY.Vehicles : [];
-    let active = 0;
+    engNear.length = 0;
     for (const v of VS) {
+      if (!v.driver && !(v.rpm > 0.05)) continue;
       const d = Math.hypot(v.pos.x - cx, v.pos.z - cz);
-      const running = v.driver || v.rpm > 0.05;
-      if (running && d < 120 && active < 6) {
-        active++;
-        const e = engineFor(v);
-        const f = e.base * (0.7 + v.rpm * 2.4);
-        e.o1.frequency.setTargetAtTime(f, ctx.currentTime, 0.05);
-        e.o2.frequency.setTargetAtTime(f * 0.5, ctx.currentTime, 0.05);
-        e.lfo.frequency.setTargetAtTime(f / 4, ctx.currentTime, 0.05);
-        e.lp.frequency.setTargetAtTime(400 + v.rpm * 1800 + Math.abs(v.throttle || 0) * 600, ctx.currentTime, 0.05);
-        e.g.gain.setTargetAtTime((0.12 + v.rpm * 0.25) * (v.spec.engine === 'monster' ? 1.6 : 1), ctx.currentTime, 0.08);
-        setPos(e.p, v.pos);
-      } else if (engines.has(v) && !running) killEngine(v);
+      // voices already playing get a small bonus so they don't flip-flop at the limit
+      if (d < 120) engNear.push([engines.has(v) ? d - 6 : d, v]);
+    }
+    engNear.sort((a, b) => a[0] - b[0]);
+    if (engNear.length > 5) engNear.length = 5;
+    engOn.clear();
+    for (const [, v] of engNear) engOn.add(v);
+    for (const [v] of engines) if (!engOn.has(v)) killEngine(v);
+    for (const v of engOn) {
+      const e = engineFor(v);
+      const f = e.base * (0.7 + v.rpm * 2.4);
+      const now = ctx.currentTime;
+      e.o1.frequency.setTargetAtTime(f, now, 0.05);
+      e.o2.frequency.setTargetAtTime(f * 0.5, now, 0.05);
+      e.lfo.frequency.setTargetAtTime(f / 4, now, 0.05);
+      e.lp.frequency.setTargetAtTime(400 + v.rpm * 1800 + Math.abs(v.throttle || 0) * 600, now, 0.05);
+      e.g.gain.setTargetAtTime((0.12 + v.rpm * 0.25) * (v.spec.engine === 'monster' ? 1.6 : 1), now, 0.08);
+      setPos(e.p, v.pos);
     }
   },
   // ---------------------------------------------- one-shot sfx
