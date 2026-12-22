@@ -196,6 +196,7 @@ export function mat(name, opts = {}) {
     case 'chrome': m = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.15, metalness: 1 }); break;
     case 'rubber': m = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.95 }); break;
     case 'vc': m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }); break;
+    case 'vcDouble': m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }); break;
     case 'vcShiny': m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.25 }); break;
     case 'emissive':
       m = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: opts.color || 0xffffff, emissiveIntensity: opts.intensity || 3, roughness: 0.5 });

@@ -151,6 +151,12 @@ function buildArena() {
   neonSign(['BEAST ARENA'], ax, 7.2, az + 0.35, 0, 12, 1.3, '#ff6a00', { light: 2, range: 16 });
   // floodlights
   for (const [fx, fz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) floodlight(A.x + fx * (A.rx + 6), A.z + fz * (A.rz + 5));
+  // pennant bunting from the floodlight masts to the entrance arch, and across the pits
+  for (const s of [-1, 1]) {
+    const fx = A.x + s * (A.rx + 6), fz = A.z + A.rz + 5;
+    P('bunting', fx, fz, 0, { dx: ax + s * 6 - fx, dz: az - fz, h: 9, sag: 1.6 });
+  }
+  P('bunting', A.x - A.rx - 6, A.z - A.rz - 5, 0, { dx: 2 * (A.rx + 6), dz: 0, h: 11, sag: 2.5, colors: [0xff6a00, 0x111111, 0xf0f0f0] });
   // fire barrels, flags, food truck, kegs at the pit area
   for (const [x, z] of [[-8, 4], [8, 4], [-18, -4], [18, -6]]) P('barrel', A.x + x, A.z + A.rz + z + 6, 0, { fire: true });
   P('foodTruck', A.x - 18, A.z + A.rz + 11, 0, { color: 0x2a1a6a, text: 'MONSTER MEAT' });
@@ -481,6 +487,7 @@ function buildGarage() {
   }
   P('flag', -104.5, -38.5, 0, { text: 'OPEN 24/7', bg: '#1a1a1a', h: 7 });
   P('flag', -161.5, -38.5, 0, { text: 'V8 OR DIE', bg: '#c84a10', h: 7 });
+  P('bunting', -104.5, -38.5, 0, { dx: -57, dz: 0, h: 6.6, sag: 1.4, colors: [0xd02020, 0xf0f0f0, 0x2050c0] });
   // gas station south of the road
   const gx = -118, gz = -2;
   const cb = new Builder();

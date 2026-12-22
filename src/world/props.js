@@ -590,6 +590,37 @@ P.fern = (o = {}) => {
   return { b, col: [] };
 };
 
+P.bunting = (o = {}) => {
+  // a sagging line of triangular pennants between (0,0) and (dx,dz)
+  const b = new Builder();
+  const dx = o.dx || 10, dz = o.dz || 0, h = o.h || 5, sag = o.sag ?? 0.8;
+  const len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+  const colors = o.colors || [0xd02020, 0xf0c020, 0x111111, 0xf0f0f0];
+  const n = Math.floor(len / 0.7);
+  const yAt = (t) => h - Math.sin(t * Math.PI) * sag;
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, tm = (t0 + t1) / 2;
+    const x0 = dx * t0, z0 = dz * t0, x1 = dx * t1, z1 = dz * t1;
+    const g = new THREE.BufferGeometry();
+    const w = 0.24;
+    const xm = dx * tm, zm = dz * tm;
+    g.setAttribute('position', new THREE.Float32BufferAttribute([xm - ux * w, yAt(tm), zm - uz * w, xm + ux * w, yAt(tm), zm + uz * w, xm, yAt(tm) - 0.45, zm], 3));
+    g.computeVertexNormals();
+    const c = new THREE.Color(colors[i % colors.length]);
+    g.setAttribute('color', new THREE.Float32BufferAttribute([c.r, c.g, c.b, c.r, c.g, c.b, c.r, c.g, c.b], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2));
+    b.add(mat('vcDouble'), g);
+    const L = Math.hypot(x1 - x0, yAt(t1) - yAt(t0), z1 - z0);
+    const wire = geo.cyl(0.01, 0.01, L, 3, { color: 0x111111 });
+    const m = new THREE.Matrix4().lookAt(new THREE.Vector3(x0, yAt(t0), z0), new THREE.Vector3(x1, yAt(t1), z1), new THREE.Vector3(0, 1, 0));
+    wire.rotateX(Math.PI / 2);
+    wire.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromRotationMatrix(m)));
+    wire.translate((x0 + x1) / 2, (yAt(t0) + yAt(t1)) / 2, (z0 + z1) / 2);
+    b.add(V(), wire);
+  }
+  return { b, col: [] };
+};
+
 P.mailbox = (o = {}) => {
   const b = new Builder();
   b.add(W(), geo.box(0.1, 1.05, 0.1, { y: 0.52, color: 0x6a4a2a }));
